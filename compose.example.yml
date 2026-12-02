@@ -1,0 +1,36 @@
+# Example deployment. The gateway must be reachable from the public internet at
+# MCP_BASE_URL for claude.ai to connect (Claude brokers even Desktop connectors
+# through Anthropic's servers).
+services:
+  opencloud-mcp-gateway:
+    image: ghcr.io/crosbyh/opencloud-mcp-gateway:latest
+    restart: unless-stopped
+    environment:
+      OPENCLOUD_URL: https://cloud.example.com
+      OPENCLOUD_USER: agent
+      OPENCLOUD_APP_TOKEN_FILE: /run/secrets/opencloud_app_token
+      # start read-only; set to "false" to add write, move, delete and share
+      OPENCLOUD_MCP_READ_ONLY: "true"
+      MCP_BASE_URL: https://opencloud-mcp.example.com
+      GITHUB_CLIENT_ID_FILE: /run/secrets/gh_client_id
+      GITHUB_CLIENT_SECRET_FILE: /run/secrets/gh_client_secret
+      ALLOWED_GITHUB_USERS: your-github-username
+    secrets:
+      - opencloud_app_token
+      - gh_client_id
+      - gh_client_secret
+    volumes:
+      - opencloud-mcp-gateway-data:/data
+    ports:
+      - "8000:8000"
+
+secrets:
+  opencloud_app_token:
+    file: ./secrets/opencloud_app_token
+  gh_client_id:
+    file: ./secrets/gh_client_id
+  gh_client_secret:
+    file: ./secrets/gh_client_secret
+
+volumes:
+  opencloud-mcp-gateway-data:
